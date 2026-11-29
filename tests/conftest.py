@@ -8,7 +8,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
 from app.service.dependency import get_db
-from main import app 
+from app.main import app 
 DATABASE_URL = "sqlite:///./test.db"
 
 test_engine = create_engine(DATABASE_URL, connect_args={"check_same_thread": False})

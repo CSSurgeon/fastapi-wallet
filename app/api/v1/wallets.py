@@ -11,7 +11,7 @@ router = APIRouter()
 
 @router.get("/balance")
 async def get_balance(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
-    return await wallet_service.get_total_balance(db,current_user)
+    return await wallet_service.get_balance(db, current_user,)
 
 
 @router.post("/wallets", response_model=WalletResponse)

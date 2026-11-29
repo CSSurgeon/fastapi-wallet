@@ -93,5 +93,7 @@ class TransferCreateSchema(BaseModel):
                raise ValueError("Amount cannot be negative")
           return v
 
-class TotalBalance(BaseModel):                
-      total_balance: Decimal # тут было отступы 
+class TotalBalance(BaseModel):
+    total_balance: Decimal
+
+   

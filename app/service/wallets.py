@@ -4,27 +4,26 @@ from fastapi import HTTPException
 from sqlalchemy.orm import Session
 from app.api.v1 import wallets
 from app.enum import CurrencyEnum
-from app.schemas import CreateWalletRequest, WalletResponse
+from app.schemas import CreateWalletRequest, TotalBalance, WalletResponse
 from app.repository import wallets as wallets_repository
 from app.service.models import User
 from app.service import exchange_service 
-from app.service import TotalBalance
 
-async def get_wallet(db: Session, current_user: User) -> TotalBalance:
-    
 
+
+async def get_balance(db: Session, current_user: User) -> TotalBalance:
+    wallets = wallets_repository.get_all_wallets(db, current_user.id)
     
-     
-      wallet = wallets_repository.get_wallet_balance_by_name(db,current_user.id)
-      total_balance = Decimal(0)
-      for wallet in wallets:
+    total_balance = Decimal("0.0000")
+    
+    for wallet in wallets:
         if wallet.currency == CurrencyEnum.SUM:
-             total_balance += wallet.balance
+            total_balance += wallet.balance
         else:
-             exchange_rate = await exchange_service.get_exchange_rate(wallet.currency, CurrencyEnum.SUM)
-             total_balance += exchange_rate * wallet.balance 
-        return TotalBalance(total_balance=total_balance)
-    
+            exchange_rate = await exchange_service.get_exchange_rate(wallet.currency, CurrencyEnum.SUM)
+            total_balance += exchange_rate * wallet.balance
+            
+    return TotalBalance(total_balance=total_balance)
 def create_wallet(db: Session , current_user: User, wallet: CreateWalletRequest) -> WalletResponse:
     
      

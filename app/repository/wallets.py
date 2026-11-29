@@ -30,8 +30,7 @@ def add_expense(db: Session, user_id: int,wallet_name: str, amount: Decimal) -> 
         return wallet
     
 def get_all_wallets(db: Session, user_id: int) -> list[Wallet] :
-        return db.query(Wallet).filter(Wallet.user_id==user_id).all()
-    
+             return db.query(Wallet).filter(Wallet.user_id == user_id).all()    
 def create_wallet(db: Session, user_id: int, wallet_name: str, amount: Decimal, currency: CurrencyEnum) -> Wallet:
     
         wallet = Wallet(user_id=user_id,name=wallet_name, balance=amount, currency= currency)

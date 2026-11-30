@@ -102,7 +102,7 @@ async def create_transfer(
                status_code=400, detail=f"Not enough money: {from_wallet.balance} {from_wallet.currency}",
           )
      target_amount = amount
-     exchange_rate = 1.0 
+     exchange_rate = Decimal("1")
      if from_wallet.currency != to_wallet.currency:
           exchange_rate = await get_exchange_rate(
                from_wallet.currency, to_wallet.currency

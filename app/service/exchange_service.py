@@ -1,17 +1,18 @@
-from decimal import Decimal
+import asyncio
+from decimal import Decimal, InvalidOperation
 from typing import Dict, Tuple
 import aiohttp
 import requests
+from uvicorn import logging
 
 from app.enum import CurrencyEnum
 
 FALLBACK_RATES: Dict[Tuple[CurrencyEnum, CurrencyEnum], Decimal] = {
-    (CurrencyEnum.USD, CurrencyEnum.SUM): Decimal("1200.0"),
     (CurrencyEnum.USD, CurrencyEnum.EUR): Decimal("0.92"),
-    (CurrencyEnum.EUR, CurrencyEnum.SUM): Decimal("1400.0"),
-    (CurrencyEnum.SUM, CurrencyEnum.USD): Decimal("1700.0105"),
+    (CurrencyEnum.EUR, CurrencyEnum.UZS): Decimal("1") / Decimal("14000.0"),
+    (CurrencyEnum.UZS, CurrencyEnum.USD): Decimal("1") / Decimal("12000"),    
     (CurrencyEnum.EUR, CurrencyEnum.USD): Decimal("1.087"),
-    (CurrencyEnum.SUM, CurrencyEnum.EUR): Decimal("1000.0097"),
+    (CurrencyEnum.UZS, CurrencyEnum.EUR): Decimal("1000.0097"),
 }
 
 async def get_exchange_rate(base: CurrencyEnum, target: CurrencyEnum) -> Decimal:
@@ -21,7 +22,7 @@ async def get_exchange_rate(base: CurrencyEnum, target: CurrencyEnum) -> Decimal
     base_code = base.value if hasattr(base, "value") else str(base)
     target_code = target.value if hasattr(target, "value") else str(target)
 
-    timeout = aiohttp.ClientTimeout(total=5.0)
+    timeout = aiohttp.ClientTimeout(total=5.0) #тут должен быть Decimal? 
 
 
     try:
@@ -39,7 +40,7 @@ async def get_exchange_rate(base: CurrencyEnum, target: CurrencyEnum) -> Decimal
              rate = base_map.get(target_code.lower())
         if rate is not None:
             return Decimal(str(rate))
-    except (requests.RequestException, ValueError, TypeError):
-        pass
+    except (aiohttp.ClientError,asyncio.TimeoutError,InvalidOperation, ValueError, TypeError) as e:
+     logging.warning("Курс %s→%s из API не получен: %s. Беру запасной.", base, target, e)
 
     return FALLBACK_RATES.get((base, target), Decimal("1"))

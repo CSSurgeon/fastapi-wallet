@@ -27,7 +27,7 @@ class OperationRequest(BaseModel):
 class CreateWalletRequest(BaseModel):
      name: str = Field(..., max_length= 130)
      initial_balance: Decimal = 0 
-     currency: CurrencyEnum = CurrencyEnum.SUM
+     currency: CurrencyEnum = CurrencyEnum.UZS
 
      @field_validator("name")
      @classmethod #не хватало classmethod 

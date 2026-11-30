@@ -1,7 +1,7 @@
 from enum import StrEnum, auto 
 
 class CurrencyEnum(StrEnum):
-    SUM = auto()
+    UZS = auto()
     USD = auto()
     EUR = auto()
 
